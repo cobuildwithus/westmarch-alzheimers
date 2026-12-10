@@ -9,8 +9,9 @@ derives benefit/harm metrics:
   see `assumptions` in the output);
 * Citrome's likelihood to be helped or harmed, LHH = NNH / NNT.
 
-Stdlib only. Writes /out/result.json and /out/nnh_table.csv. Exits non-zero, and writes
-/out/verdict.json with outcome "fail", when a quote is missing or a claimed value differs.
+Stdlib only. Writes /out/result.json, /out/nnh_table.csv and /out/donanemab-benefit-vs-harm.svg.
+Exits non-zero, and writes /out/verdict.json with outcome "fail", when a quote is missing or a
+claimed value differs.
 """
 import csv
 import hashlib
@@ -21,6 +22,10 @@ import pathlib
 import re
 import statistics
 import sys
+
+# Isolated Python omits the script directory. Load the companion from this shard.
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))
+from plot import write_benefit_harm_chart
 
 NCT = "NCT04437511"
 Z = statistics.NormalDist().inv_cdf(0.975)
@@ -457,6 +462,7 @@ def main():
             writer.writerow([key, r["drug"], r["placebo"], r["riskDifference"], *r["rdCi95"], r.get("nnh", ""), *ci,
                              round(r["nnh"] / nnt_cdr, 3) if r.get("nnh") else ""])
         (out / "nnh_table.csv").write_text(table.getvalue())
+        write_benefit_harm_chart(out / "donanemab-benefit-vs-harm.svg", result)
         print(json.dumps(result["headline"], indent=1))
         print(f"consistency checks: {len(checks) - len(failed_checks)}/{len(checks)} passed; "
               f"quotes verified: {len(src.quotes)}; claims verified: {len(CLAIMS)}/{len(CLAIMS)}")

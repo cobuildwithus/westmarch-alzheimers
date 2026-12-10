@@ -1,5 +1,9 @@
 # TRAILBLAZER-ALZ 2 donanemab: posted-results audit of iADRS/CDR-SB benefit vs ARIA-E/ARIA-H harm (NNT vs NNH)
 
+We audited the official ClinicalTrials.gov results from TRAILBLAZER-ALZ 2, a 76-week trial of the Alzheimer's antibody drug donanemab in 1,736 patients with early disease, verifying every quoted figure and passing 34 of 34 arithmetic checks. Donanemab cleared amyloid plaques and slowed cognitive and functional decline by 22% to 29% relative to placebo, yet it did not slow tau protein buildup on brain scans (p = 0.45) and was linked to extra whole-brain volume loss. On safety, brain swelling (ARIA-E) was reported in 23.4% of treated patients versus 1.9% on placebo (roughly 1 in 5 extra patients treated), and microbleeds occurred in 19.5% versus 7.4%. Most swelling was non-serious, whereas serious brain swelling happened in 1.5% of treated patients (about 1 in 66) versus 0% on placebo—far rarer than treatment benefit.
+
+## Technical claim
+
 **Claim (supported).** In the ClinicalTrials.gov posted results for TRAILBLAZER-ALZ 2
 (NCT04437511, donanemab vs placebo, 76 weeks), the efficacy and harm numbers below appear
 verbatim in the pinned record, and the record is internally consistent (34/34 arithmetic checks).
@@ -130,6 +134,6 @@ rewording the claim.
 WESTMARCH_SANDBOX_IMAGE=westmarch-science:ci westmarch check work/01/n_01m9f7vd5fdnpnsqbvnng5j1fw
 ```
 
-Outputs: `result.json` (sha256 `c7195d61aebab62c5e8a5c1dfd9ddb0b26f4ffa7662781bc04369814db1cb765`) and
-`nnh_table.csv` (sha256 `ed88054958cfd36816271a13c690b25bec6360534926087127929e54ffa356b2`). The host
-Python 3.12 run and the Docker run produce byte-identical files.
+Outputs: `result.json` (sha256 `c7195d61aebab62c5e8a5c1dfd9ddb0b26f4ffa7662781bc04369814db1cb765`),
+`nnh_table.csv` (sha256 `ed88054958cfd36816271a13c690b25bec6360534926087127929e54ffa356b2`), and
+`donanemab-benefit-vs-harm.svg`. The host Python 3.12 run and the Docker run produce byte-identical files.
