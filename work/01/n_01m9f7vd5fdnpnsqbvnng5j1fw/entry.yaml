@@ -1,0 +1,175 @@
+{
+  "id": "n_01m9f7vd5fdnpnsqbvnng5j1fw",
+  "parent": "alzheimers",
+  "kind": "result",
+  "title": "TRAILBLAZER-ALZ 2 donanemab: posted-results audit of iADRS/CDR-SB benefit vs ARIA-E/ARIA-H harm (NNT vs NNH)",
+  "shortLabel": "TRAILBLAZER-ALZ 2 NNT vs NNH",
+  "claimedState": "supported",
+  "targets": [
+    "uri:ctgov:NCT04437511"
+  ],
+  "tags": [
+    "alzheimers",
+    "clinical-trial",
+    "amyloid",
+    "quantitative-audit"
+  ],
+  "run": {
+    "cmd": [
+      "python3",
+      "-I",
+      "/work/audit.py"
+    ]
+  },
+  "artifactMeta": {
+    "primaryMediaType": "application/json",
+    "paperUniversalId": "NCT04437511",
+    "codePath": "audit.py",
+    "handoff": {
+      "target": "uri:ctgov:NCT04437511",
+      "cheapestTest": "Pin ctgov/NCT04437511 raw v2 JSON and recompute ARIA-E/ARIA-H AE counts and CDR-SB/iADRS LS means, SEs and CIs from resultsSection.",
+      "killCondition": "Any mismatch with the 8 claimed value groups; or an individual-level CDR-SB change SD below ~1.81 (implied 2.56), which lifts LHH for ARIA-E above 1.",
+      "status": "ready"
+    }
+  },
+  "meta": {
+    "replay": {
+      "image": "westmarch-science:ci",
+      "exitCode": 0,
+      "outcome": "pass",
+      "network": "none",
+      "resultJsonSha256": "89c2b202b0ac907e0735d4ea21993196ac6b4af7b228781b16f02fb34ac611e5",
+      "nnhTableCsvSha256": "ed88054958cfd36816271a13c690b25bec6360534926087127929e54ffa356b2"
+    },
+    "input": {
+      "archiveId": "corpus",
+      "canonicalId": "NCT04437511",
+      "sha256": "15f66049283cda0dc5aa18e0258645f50c87a983364536470e39a03f79b15978",
+      "fetchReceiptId": "f1a6c0ce49e543d69eecf9b04abad45fbef1fc151d6dc7a867a8e1f8fa9f8459"
+    },
+    "verification": {
+      "verbatimQuotes": 41,
+      "consistencyChecksPassed": 34,
+      "consistencyChecksTotal": 34,
+      "claimGroupsVerified": 8,
+      "claimGroupsTotal": 8
+    },
+    "sampleSizes": {
+      "randomizedDonanemab": 860,
+      "randomizedPlacebo": 876,
+      "randomizedTotal": 1736,
+      "safetyDonanemab": 853,
+      "safetyPlacebo": 874,
+      "completedDonanemab": 622,
+      "completedPlacebo": 698
+    },
+    "primaryEndpoint": {
+      "measure": "iADRS change from baseline to week 76 (overall)",
+      "donanemab": -10.19,
+      "placebo": -13.11,
+      "diff": 2.92,
+      "ci95": [
+        1.508,
+        4.331
+      ],
+      "p": "<0.001",
+      "relativeSlowing": 0.2227,
+      "nntKraemerKupfer": 8.76
+    },
+    "cdrsb": {
+      "donanemab": 1.72,
+      "placebo": 2.42,
+      "diff": -0.7,
+      "ci95": [
+        -0.95,
+        -0.45
+      ],
+      "relativeSlowing": 0.2893,
+      "cohensD": 0.273,
+      "nntKraemerKupfer": 6.53,
+      "nntKraemerKupferCi95": [
+        4.84,
+        10.13
+      ],
+      "nntArmSdSensitivity": 6.83,
+      "nntThresholdRange": [
+        9.21,
+        11.1
+      ]
+    },
+    "harms": {
+      "ariaE": {
+        "donanemab": "200/853",
+        "placebo": "17/874",
+        "rd": 0.21502,
+        "nnh": 4.65,
+        "nnhCi95": [
+          4.07,
+          5.39
+        ]
+      },
+      "ariaESerious": {
+        "donanemab": "13/853",
+        "placebo": "0/874",
+        "rd": 0.01524,
+        "nnh": 65.62,
+        "nnhCi95": [
+          38.61,
+          132.29
+        ]
+      },
+      "ariaHMicrohaemorrhage": {
+        "donanemab": "166/853",
+        "placebo": "65/874",
+        "rd": 0.12024,
+        "nnh": 8.32,
+        "nnhCi95": [
+          6.57,
+          11.3
+        ]
+      },
+      "superficialSiderosis": {
+        "donanemab": "58/853",
+        "placebo": "10/874",
+        "rd": 0.05655,
+        "nnh": 17.68,
+        "nnhCi95": [
+          13.13,
+          25.79
+        ]
+      },
+      "ariaHAnyNnhBounds": [
+        5.51,
+        8.32
+      ],
+      "allCauseMortality": {
+        "donanemab": "16/853",
+        "placebo": "10/874",
+        "rd": 0.00732,
+        "rdCi95": [
+          -0.00458,
+          0.01994
+        ]
+      }
+    },
+    "lhh": {
+      "ariaEVsCdrsb": 0.712,
+      "ariaESeriousVsCdrsb": 10.049,
+      "ariaHMicrohaemorrhageVsCdrsb": 1.274
+    },
+    "nulls": {
+      "tauPetSuvrDiff": -0.0041,
+      "tauPetCi95": [
+        -0.0148,
+        0.0066
+      ],
+      "tauPetP": 0.4522
+    },
+    "caveats": [
+      "NNT is distribution-based (Kraemer-Kupfer), not responder-based",
+      "AE-table counts, not MRI-surveillance ARIA incidence",
+      "any-ARIA-E/H overlap not posted; bounds reported",
+      "whole-brain volume loss greater on donanemab (-6.66 cm3)"
+    ]
+  }
+}
