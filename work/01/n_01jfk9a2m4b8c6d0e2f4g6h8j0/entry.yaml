@@ -1,0 +1,12 @@
+{
+  "id": "n_01jfk9a2m4b8c6d0e2f4g6h8j0",
+  "parent": "tess-exoplanets",
+  "kind": "result",
+  "shortLabel": "Catalog identity",
+  "title": "Validate a synthetic TIC catalog response",
+  "claimedState": "supported",
+  "targets": [
+    "uri:tic:990000001"
+  ],
+  "toolsSha": "76be3f872bc62ed9b6a7a2f7719421f26151c34c71a38f78c84eb80371733af4"
+}

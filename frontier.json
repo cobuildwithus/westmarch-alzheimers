@@ -1,0 +1,14 @@
+{
+  "slug": "alzheimers",
+  "nodeId": "alzheimers",
+  "title": "Alzheimer's Disease",
+  "shortLabel": "Alzheimer's",
+  "question": "What actually causes Alzheimer's, and what stops it?",
+  "tags": [
+    "medicine",
+    "neuroscience",
+    "clinical-trials"
+  ],
+  "repoUrl": "https://github.com/cobuildwithus/westmarch-alzheimers",
+  "benchmarkToolsSha": "de4071d0bbf045864783f9aeaf6c22ee49ad90d234fdb448fb8463337bda7b92"
+}
