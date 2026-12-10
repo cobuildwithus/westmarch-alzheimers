@@ -13,6 +13,21 @@ import threading
 import urllib.request
 
 DATA_URL = os.environ.get("WESTMARCH_DATA_URL", "https://data.westmarch.org").rstrip("/")
+USER_AGENT = "Westmarch-Certificate-Replay/1.0"
+
+
+def fetch_blob(root, sha):
+    if not re.fullmatch(r"[a-f0-9]{64}", sha):
+        raise ValueError("Invalid input digest")
+    local = root / "input-blobs" / sha
+    if local.is_file():
+        with local.open("rb") as stream:
+            return stream.read(24 * 1024 * 1024 + 1)
+    request = urllib.request.Request(
+        DATA_URL + "/blobs/sha256/" + sha, headers={"User-Agent": USER_AGENT}
+    )
+    with urllib.request.urlopen(request, timeout=30) as stream:
+        return stream.read(24 * 1024 * 1024 + 1)
 
 
 def parse_entry(text):
@@ -166,15 +181,7 @@ def prepare_job(directory, entry, locks, checker, controls):
     size = 0
     for lock in locks:
         sha = lock["sha256"]
-        if not re.fullmatch(r"[a-f0-9]{64}", sha):
-            raise ValueError("Invalid input digest")
-        local = root / "input-blobs" / sha
-        if local.is_file():
-            with local.open("rb") as stream:
-                data = stream.read(24 * 1024 * 1024 + 1)
-        else:
-            with urllib.request.urlopen(DATA_URL + "/blobs/sha256/" + sha, timeout=30) as stream:
-                data = stream.read(24 * 1024 * 1024 + 1)
+        data = fetch_blob(root, sha)
         size += len(data)
         if size > 24 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != sha:
             raise ValueError("Input exceeds the byte limit or differs from its pin")
@@ -325,39 +332,58 @@ def check_entry(directory, jobs_dir=None):
     return result
 
 
+def build_control_input(root, spec):
+    if "blobSha256" in spec:
+        sha = spec["blobSha256"]
+        data = fetch_blob(root, sha)
+        if len(data) > 24 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != sha:
+            raise ValueError("Control blob exceeds limit or mismatches digest")
+        digest = sha
+    elif "bytesBase64" in spec:
+        data = base64.b64decode(spec["bytesBase64"])
+        digest = hashlib.sha256(data).hexdigest()
+    else:
+        data = json.dumps(spec["response"]).encode()
+        digest = hashlib.sha256(data).hexdigest()
+    lock = {
+        "archiveId": spec.get("archiveId", "r2"),
+        "canonicalId": spec.get("canonicalId", digest),
+        "sha256": digest,
+    }
+    if spec.get("sourceNodeId") is not None:
+        lock["sourceNodeId"] = spec["sourceNodeId"]
+    return {"lock": lock, "bytesBase64": base64.b64encode(data).decode()}, len(data)
+
+
 def check_controls(root, controls):
     checker, checker_python = resolve_checker(root)
     cases = json.loads(controls)
     if not isinstance(cases, list) or not cases or not all(type(c.get("expected")) is bool for c in cases):
         raise ValueError("Expected non-empty labeled checker controls")
     for case in cases:
-        if "blobSha256" in case:
-            sha = case["blobSha256"]
-            local = root / "input-blobs" / sha
-            if local.is_file():
-                data = local.read_bytes()
-            else:
-                with urllib.request.urlopen(DATA_URL + "/blobs/sha256/" + sha, timeout=30) as stream:
-                    data = stream.read(24 * 1024 * 1024 + 1)
-            if hashlib.sha256(data).hexdigest() != sha:
-                raise ValueError("Control blob digest mismatch")
-            digest = sha
-        elif "bytesBase64" in case:
-            data = base64.b64decode(case["bytesBase64"])
-            digest = hashlib.sha256(data).hexdigest()
-        else:
-            data = json.dumps(case["response"]).encode()
-            digest = hashlib.sha256(data).hexdigest()
-        entry_stub = {"kind": "result", "targets": [case["target"]]}
+        raw_inputs = case["inputs"] if "inputs" in case else [case]
+        if not isinstance(raw_inputs, list) or not raw_inputs or len(raw_inputs) > 128:
+            raise ValueError("Invalid control inputs")
+        inputs = []
+        total_bytes = 0
+        for spec in raw_inputs:
+            item, size = build_control_input(root, spec)
+            total_bytes += size
+            if total_bytes > 24 * 1024 * 1024:
+                raise ValueError("Control inputs exceed 24 MiB limit")
+            inputs.append(item)
+        targets = case["targets"] if "targets" in case else [case["target"]]
+        if not isinstance(targets, list) or not targets or len(targets) > 64:
+            raise ValueError("Invalid control targets")
+        entry_stub = {"kind": "result", "targets": targets}
         if case.get("claimedState") is not None:
             entry_stub["claimedState"] = case["claimedState"]
         job = {"entry": entry_stub, "mode": "certificate",
                "toolsSha": checker_pin(checker, controls), "controls": cases, "evidence": case.get("evidence"),
-               "inputs": [{"lock": {"archiveId": case.get("archiveId", "r2"), "canonicalId": case.get("canonicalId", digest), "sha256": digest},
-                           "bytesBase64": base64.b64encode(data).decode()}]}
+               "inputs": inputs}
         verdict, _ = run_stage(checker, job, checker_python)
         if verdict.get("outcome") != ("pass" if case["expected"] else "fail"):
-            raise ValueError(f"Procedure failed a labeled control: {case.get('name', case['target'])} -> {verdict}")
+            raise ValueError(f"Procedure failed a labeled control: {case.get('name', targets[0])} -> {verdict}")
 
 
 def changed_entries(base_ref):

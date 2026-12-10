@@ -101,12 +101,16 @@ if (controlsOk && entry.kind === "result" && entry.targets?.length === 1 && inpu
   }
 }
 
+const artifactBytes = passed && digestSummary ? Buffer.from(JSON.stringify(digestSummary)) : null
 console.log(
   JSON.stringify({
     outcome: passed ? "pass" : "fail",
     verifyMode: "certificate",
     measuredChecked: passed ? 1 : 0,
-    ...(passed && digestSummary && { artifactSha256: hash(JSON.stringify(digestSummary)) }),
+    ...(artifactBytes && {
+      artifactSha256: hash(artifactBytes),
+      artifactBase64: artifactBytes.toString("base64"),
+    }),
     target: passed ? target : undefined,
     runtime: { node: process.version },
     summary: passed

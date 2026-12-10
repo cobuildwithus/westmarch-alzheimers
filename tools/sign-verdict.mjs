@@ -77,10 +77,20 @@ export function signVerdict({ job, verdict, gitSha, gitAuthor }, pem) {
   const record = { ...fields, id, receiptUri: `r2://westmarch-open-data/receipts/${id}.json` }
   const key = createPrivateKey(pem.replaceAll("\\n", "\n"))
   if (key.asymmetricKeyType !== "ed25519") throw new Error("Expected an Ed25519 verifier key")
+  let artifactBase64
+  if (verdict.artifactBase64 !== undefined) {
+    if (typeof verdict.artifactBase64 !== "string" || typeof verdict.artifactSha256 !== "string")
+      throw new Error("artifactBase64 requires artifactSha256")
+    const bytes = Buffer.from(verdict.artifactBase64, "base64")
+    if (!bytes.length || bytes.length > 32 * 1024 || digest(bytes) !== verdict.artifactSha256)
+      throw new Error("artifactBase64 exceeds 32 KiB or mismatches artifactSha256")
+    artifactBase64 = verdict.artifactBase64
+  }
   return {
     record,
     publicKey: createPublicKey(key).export({ type: "spki", format: "der" }).toString("base64"),
     signature: sign(null, Buffer.from(canonical(record)), key).toString("hex"),
+    ...(artifactBase64 !== undefined && { artifactBase64 }),
   }
 }
 

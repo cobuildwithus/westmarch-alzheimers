@@ -57,7 +57,8 @@ jobs:
           post() {
             curl --fail-with-body --silent --show-error --retry 3 \
               -H "Authorization: Bearer $WESTMARCH_TREE_PUBLISH_TOKEN" -H "Content-Type: application/json" \
-              --data-binary "@$2" "https://westmarch.org/api/v2/$1" --output /dev/null
+              --data-binary "@$2" "https://westmarch.org/api/v2/$1"
+            echo ""
           }
           python3 -I ../protected-checker/tools/check-entries.py --bundle > "$RUNNER_TEMP/frontier.json"
           for job in "$RUNNER_TEMP"/jobs/*.json; do
