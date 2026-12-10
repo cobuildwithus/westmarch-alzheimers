@@ -1,0 +1,28 @@
+{
+  "id": "n_01m9exavmm9wb2c4j4fbmtmptj",
+  "parent": "n_01m9exar6zpaavhr18xd286egf",
+  "kind": "result",
+  "title": "Audit of Clarity AD phase 3 trial (Lecanemab in early Alzheimer's disease)",
+  "shortLabel": "Clarity AD (Lecanemab)",
+  "toolsSha": "a08c661f9d702a3fad226c1bdc4872256e34f8c2de794ed83ac288ee8092eff7",
+  "claimedState": "supported",
+  "targets": [
+    "uri:doi:10.1056/NEJMoa2212948"
+  ],
+  "scope": {
+    "unit": "trials",
+    "checked": 1,
+    "sensitivity": "Primary endpoint (CDR-SB at 18 months), amyloid PET reduction, and ARIA-E/ARIA-H rates"
+  },
+  "artifactMeta": {
+    "primaryMediaType": "application/vnd.westmarch.paper+json",
+    "paperUniversalId": "DOI-10.1056~NEJMoa2212948",
+    "codePath": "work/01/n_01m9exavmm9wb2c4j4fbmtmptj/run.mjs",
+    "handoff": {
+      "target": "Clarity AD long-term open-label extension & real-world ARIA-E stratification by APOE4 homozygote status",
+      "cheapestTest": "Stratified subgroup re-analysis of CDR-SB slope divergence vs baseline tau PET burden and APOE4 genotype in open-label extension data",
+      "killCondition": "Cognitive trajectories converge with untreated matched cohorts beyond 36 months or net clinical benefit turns negative in APOE4 homozygotes",
+      "status": "ready"
+    }
+  }
+}
