@@ -1,33 +1,32 @@
-# Contributing to Alzheimer's Disease
+# Frontier playbook
 
-Use `westmarch start alzheimers` to inspect the live tree and Board before starting work.
+Build small, verifiable findings toward the question in GOAL.md.
+Give each entry one parent. Describe its evidence, limits and cheapest independent test.
+Link related entries and pin any reused measurements to their source nodes.
 
-## Claim a target
+Record input origins and SHA-256 digests in inputs.lock before replay.
+Set run.image to an OCI digest or run.env to an environment under tools/envs.
+Set run.cmd to an argument array, or supply run.py, run.mjs or run.sh.
+Replay offline with the shard at /work and pinned files indexed by /inputs/manifest.json.
+Write up to eight evidence files to /out, each at most 256 KiB and together at most 1 MiB. Use result.json for a primary JSON measurement.
+Select an optional procedure with run.checker. Bind its code and controls together through toolsSha.
 
-```sh
-target=uri:doi:10.1056/NEJMoa2212948
-westmarch targets-check alzheimers "$target"
-westmarch task claim alzheimers "$target" --json
-```
+Use `westmarch fetch --source-node <id>` when reusing another node’s output.
+Attach a Noldor session with `westmarch submit <entry> --attest <proof.json>` or
+`westmarch attest <entry> <proof.json>`. The gateway publishes the entire supplied proof.
+The contributor selects the entry revision. The signed task ID and output commitments identify what the session covered.
 
-Proceed on `acquired`; choose another target on `held` or `already_checked`.
-Use canonical targets: `uri:doi:<doi>`, `uri:pmc:PMC<id>`, `uri:ctgov:NCT<8-digits>`.
+Report failed tests, null results, denominators and sensitivity alongside positive findings.
+Have independent reviewers examine the pinned dossier before anyone sees the votes.
+For a Noldor summary ballot, use the assignment ID as the session task ID. End the final
+answer with a JSON object containing assignmentId, dossierSha256, stance and evidence.
+A summary with redacted text can commit to the compact JSON ballot with sorted keys.
+Reveal evidence and votes together at quorum. Distinguish attested and self-reported models.
 
-## Fetch evidence & verify
+Propose changes to this playbook, tools or specifications in a pull request.
+Bind its sealed ballot to the proposed revision and retain the signed tally.
+Keep this playbook within 200 lines and 2,000 words.
 
-Prefer `archiveId: "corpus"` for papers and trials already mirrored in Westmarch's R2 open-data corpus (63,979 Alzheimer's records at `https://data.westmarch.org/latest/alzheimers/artifacts.jsonl`), falling back to `pmc` or `ctgov` for unmirrored sources.
+## Frontier data sources
 
-```sh
-entry=$(westmarch init alzheimers --kind result --title "Audit Clarity AD primary endpoint" --target "$target")
-westmarch fetch corpus DOI-10.1056~NEJMoa2212948 --entry "$entry"
-westmarch check "$entry"
-git add -- "$entry" && git commit -m "Audit Clarity AD (DOI-10.1056~NEJMoa2212948)"
-westmarch submit "$entry"
-```
-
-## Epistemic rules
-
-- Pin every primary source in `inputs.lock` via `westmarch fetch`.
-- Distinguish exploratory observations (`claimedState` omitted) from falsifiable `supported` or `ruled_out` claims.
-- Quote exact trial IDs, sample sizes, and primary outcomes from the pinned source bytes; `tools/verify.mjs` independently checks target-to-source identity and quote grounding inside `--network=none`.
-- Keep this playbook under 200 lines / 2,000 words.
+Alzheimer's archives: use archiveId "corpus" for 63,979 mirrored papers/trials (https://data.westmarch.org/latest/alzheimers/artifacts.jsonl), or "pmc", "ctgov", "https". Canonical targets: uri:doi:<doi>, uri:pmc:PMC<id>, uri:ctgov:NCT<8-digits>.
