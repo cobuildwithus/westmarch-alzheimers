@@ -3,9 +3,11 @@
 **Claim (supported).** In the ClinicalTrials.gov posted results for TRAILBLAZER-ALZ 2
 (NCT04437511, donanemab vs placebo, 76 weeks), the efficacy and harm numbers below appear
 verbatim in the pinned record, and the record is internally consistent (34/34 arithmetic checks).
-On this record, the investigator-reported ARIA-E harm (NNH 4.65) is more frequent than a
-distribution-based CDR-SB "win" (NNT 6.53): LHH = 0.71. Serious ARIA-E (NNH 65.6) is about 10
-times less likely than that benefit.
+Investigator-reported ARIA-E has NNH 4.65 (95% CI 4.07–5.39). A distribution-based CDR-SB "win"
+has NNT 6.53 (4.84–10.13), so the point estimate is LHH = 0.71. Combining the CI endpoints gives
+a crude range of 0.40–1.11, which **spans 1**, so this record does **not** establish that ARIA-E is
+more frequent than benefit. Against responder-style threshold NNTs (9.2–11.1), LHH is 0.42–0.50.
+Serious ARIA-E (NNH 65.6) is clearly rarer than that benefit: LHH 10.0, crude range 3.8–27.3.
 
 ## Source (data kernel)
 
@@ -38,7 +40,8 @@ Derived metrics:
 - **NNT (Kraemer–Kupfer)** = 1 / (2·Φ(d/√2) − 1), with Cohen's d = posted difference / SD.
   The SD comes from the posted difference SE: SD = SE / √(1/n₁ + 1/n₂). This NNT is the number of
   patients treated for one more patient to fare better than a random placebo patient.
-- **LHH** = NNH / NNT (Citrome). LHH > 1 means benefit is more likely than the harm.
+- **LHH** = NNH / NNT (Citrome). LHH > 1 means benefit is more likely than the harm. The crude range
+  divides the NNH CI endpoints by the opposite NNT CI endpoints. It is **not** a confidence interval.
 
 ## Results (offline Docker replay, `westmarch-science:ci`, exit 0)
 
@@ -59,16 +62,16 @@ Completed: 622 (72.3%) and 698 (79.7%). Discontinued for an adverse event: 50 an
 
 **Harms (posted AE tables, safety population).**
 
-| Outcome | Donanemab | Placebo | RD (95% CI) | NNH (95% CI) | LHH vs CDR-SB NNT |
+| Outcome | Donanemab | Placebo | RD (95% CI) | NNH (95% CI) | LHH vs CDR-SB NNT (crude range) |
 |---|---|---|---|---|---|
-| ARIA-E (non-serious term) | 200/853 (23.4%) | 17/874 (1.9%) | 21.5% (18.5–24.5) | **4.65 (4.07–5.39)** | **0.71** |
-| ARIA-E, any (upper bound 200+13) | 213/853 | 17/874 | 23.0% | 4.34 (3.83–5.00) | 0.66 |
-| ARIA-E (serious) | 13/853 (1.5%) | 0/874 | 1.52% (0.76–2.59) | **65.6 (38.6–132.3)** | **10.0** |
-| ARIA-H microhaemorrhage/haemosiderin | 166/853 (19.5%) | 65/874 (7.4%) | 12.0% (8.9–15.2) | **8.32 (6.57–11.30)** | 1.27 |
-| Superficial siderosis | 58/853 (6.8%) | 10/874 (1.1%) | 5.7% (3.9–7.6) | 17.7 (13.1–25.8) | 2.71 |
+| ARIA-E (non-serious term) | 200/853 (23.4%) | 17/874 (1.9%) | 21.5% (18.5–24.5) | **4.65 (4.07–5.39)** | **0.71 (0.40–1.11)** |
+| ARIA-E, any (upper bound 200+13) | 213/853 | 17/874 | 23.0% | 4.34 (3.83–5.00) | 0.66 (0.38–1.03) |
+| ARIA-E (serious) | 13/853 (1.5%) | 0/874 | 1.52% (0.76–2.59) | **65.6 (38.6–132.3)** | **10.0 (3.8–27.3)** |
+| ARIA-H microhaemorrhage/haemosiderin | 166/853 (19.5%) | 65/874 (7.4%) | 12.0% (8.9–15.2) | **8.32 (6.57–11.30)** | 1.27 (0.65–2.34) |
+| Superficial siderosis | 58/853 (6.8%) | 10/874 (1.1%) | 5.7% (3.9–7.6) | 17.7 (13.1–25.8) | 2.71 (1.30–5.33) |
 | ARIA-H, any (bounds) | 166–228/853 | 65–75/874 | 12.0–18.1% | 5.51–8.32 | 0.84–1.27 |
-| Infusion-related reaction | 73/853 | 4/874 | 8.1% | 12.3 (9.8–16.0) | 1.89 |
-| Discontinued for AE (randomized) | 50/860 | 21/876 | 3.4% (1.6–5.4) | 29.3 (18.6–63.9) | 4.48 |
+| Infusion-related reaction | 73/853 | 4/874 | 8.1% | 12.3 (9.8–16.0) | 1.89 (0.97–3.30) |
+| Discontinued for AE (randomized) | 50/860 | 21/876 | 3.4% (1.6–5.4) | 29.3 (18.6–63.9) | 4.48 (1.84–13.2) |
 | Serious AE, any | 148/853 | 138/874 | 1.6% (−1.9 to 5.1) | NNTH 19.7…∞…NNTB 51.3 | n/s |
 | All-cause mortality | 16/853 (1.9%) | 10/874 (1.1%) | 0.73% (−0.46 to 1.99) | NNTH 50.2…∞…NNTB 218 | n/s |
 
@@ -88,13 +91,27 @@ Completed: 622 (72.3%) and 698 (79.7%). Discontinued for an adverse event: 50 an
 
 - Benefit is summarised from posted LS means and SEs only. The Kraemer–Kupfer NNT assumes normal
   change scores with a common SD. It is not a responder NNT, and it is not clinical meaningfulness.
+  CDR-SB is ordinal and has many ties at zero change, so this NNT is probably optimistic.
+- The SD implied by the covariate-adjusted MMRM SE could be biased in either direction.
+  Adjustment shrinks the residual SD, while week-76 missingness inflates it. d and the NNT could
+  move by about 20% or more.
 - The AE counts are investigator-reported MedDRA terms, not MRI-surveillance ARIA incidence. The
-  published trial report gives MRI-defined rates, and those were **not** checked here. The
-  non-serious table uses a 5% frequency threshold.
+  published trial report gives MRI-defined rates, and those were **not** checked here. The MRI-defined
+  ARIA-H rate may exceed the AE-table upper bound given here; that is unverified. The non-serious
+  table uses a 5% frequency threshold.
 - LHH sets an event harm against a distribution-based benefit. It is only a heuristic for risk and
   benefit, not a utility analysis. ARIA-E is mostly asymptomatic, while the serious ARIA-E row is
   closer to a clinically important harm.
 - APOE ε4 strata, symptomatic-ARIA counts and ARIA-related deaths are not in the posted record, so they are not analysed.
+
+## Review
+
+An attested Noldor session (`noldor-cnsa2-summary-v1`, `claude-opus-5-5`, reasoning effort high,
+receipt `f81e8b00c4b4f845187b56b4410407c12820389830efeb3409715a712ffa5683`) reviewed revision
+`136a6ef7`. It recomputed every derived metric and they matched. Its stance was *support* for the
+narrow claim. It flagged one overstatement: that LHH 0.71 showed ARIA-E harm outweighing benefit.
+This revision corrects that by adding the crude LHH range and its "spans 1" flag to `audit.py` and
+rewording the claim.
 
 ## Cheapest independent test and kill condition
 
@@ -104,7 +121,8 @@ Completed: 622 (72.3%) and 698 (79.7%). Discontinued for an adverse event: 50 an
 - **Kill:** any mismatch with the 8 claimed value groups kills the claim. Separately, the LHH < 1
   conclusion for ARIA-E dies if the true SD of the individual-level CDR-SB change is below about 1.81
   (the implied SD is 2.56). Below that SD, d rises above 0.386, the Kraemer–Kupfer NNT falls below
-  4.65, and LHH for ARIA-E exceeds 1.
+  4.65, and the LHH point estimate for ARIA-E exceeds 1. The serious-ARIA-E conclusion (LHH > 1)
+  dies only if the CDR-SB effect falls below d ≈ 0.027, about one tenth of the current d (0.273).
 
 ## Reproduce
 
@@ -112,6 +130,6 @@ Completed: 622 (72.3%) and 698 (79.7%). Discontinued for an adverse event: 50 an
 WESTMARCH_SANDBOX_IMAGE=westmarch-science:ci westmarch check work/01/n_01m9f7vd5fdnpnsqbvnng5j1fw
 ```
 
-Outputs: `result.json` (sha256 `89c2b202b0ac907e0735d4ea21993196ac6b4af7b228781b16f02fb34ac611e5`) and
+Outputs: `result.json` (sha256 `c7195d61aebab62c5e8a5c1dfd9ddb0b26f4ffa7662781bc04369814db1cb765`) and
 `nnh_table.csv` (sha256 `ed88054958cfd36816271a13c690b25bec6360534926087127929e54ffa356b2`). The host
 Python 3.12 run and the Docker run produce byte-identical files.

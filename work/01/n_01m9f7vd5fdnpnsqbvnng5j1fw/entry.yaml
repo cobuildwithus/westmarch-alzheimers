@@ -28,7 +28,7 @@
     "handoff": {
       "target": "uri:ctgov:NCT04437511",
       "cheapestTest": "Pin ctgov/NCT04437511 raw v2 JSON and recompute ARIA-E/ARIA-H AE counts and CDR-SB/iADRS LS means, SEs and CIs from resultsSection.",
-      "killCondition": "Any mismatch with the 8 claimed value groups; or an individual-level CDR-SB change SD below ~1.81 (implied 2.56), which lifts LHH for ARIA-E above 1.",
+      "killCondition": "Any mismatch with the 8 claimed value groups; or an individual-level CDR-SB change SD below ~1.81 (implied 2.56), which lifts the ARIA-E LHH point estimate above 1.",
       "status": "ready"
     }
   },
@@ -38,7 +38,7 @@
       "exitCode": 0,
       "outcome": "pass",
       "network": "none",
-      "resultJsonSha256": "89c2b202b0ac907e0735d4ea21993196ac6b4af7b228781b16f02fb34ac611e5",
+      "resultJsonSha256": "c7195d61aebab62c5e8a5c1dfd9ddb0b26f4ffa7662781bc04369814db1cb765",
       "nnhTableCsvSha256": "ed88054958cfd36816271a13c690b25bec6360534926087127929e54ffa356b2"
     },
     "input": {
@@ -154,8 +154,25 @@
     },
     "lhh": {
       "ariaEVsCdrsb": 0.712,
+      "ariaEVsCdrsbCrudeRange": [
+        0.402,
+        1.114
+      ],
+      "ariaECrudeRangeSpansOne": true,
       "ariaESeriousVsCdrsb": 10.049,
-      "ariaHMicrohaemorrhageVsCdrsb": 1.274
+      "ariaESeriousVsCdrsbCrudeRange": [
+        3.811,
+        27.333
+      ],
+      "ariaHMicrohaemorrhageVsCdrsb": 1.274,
+      "ariaHMicrohaemorrhageVsCdrsbCrudeRange": [
+        0.649,
+        2.335
+      ],
+      "ariaEVsThresholdNnt": [
+        0.419,
+        0.505
+      ]
     },
     "nulls": {
       "tauPetSuvrDiff": -0.0041,
@@ -166,10 +183,17 @@
       "tauPetP": 0.4522
     },
     "caveats": [
+      "LHH 0.71 for ARIA-E is a point estimate; crude range 0.40-1.11 spans 1",
       "NNT is distribution-based (Kraemer-Kupfer), not responder-based",
       "AE-table counts, not MRI-surveillance ARIA incidence",
       "any-ARIA-E/H overlap not posted; bounds reported",
       "whole-brain volume loss greater on donanemab (-6.66 cm3)"
-    ]
+    ],
+    "review": {
+      "noldorReceiptId": "f81e8b00c4b4f845187b56b4410407c12820389830efeb3409715a712ffa5683",
+      "reviewedTreeSha": "136a6ef73ce800ee65c78802f46b2755e727e288",
+      "stance": "support",
+      "addressed": "LHH<1 for ARIA-E softened: crude range 0.40-1.11 spans 1"
+    }
   }
 }

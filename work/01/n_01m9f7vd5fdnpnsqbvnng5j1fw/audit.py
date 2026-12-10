@@ -378,12 +378,19 @@ def main():
 
         nnt_cdr = benefits["cdrsb_overall"]["nntKraemerKupfer"]
         nnt_iadrs = benefits["iadrs_overall"]["nntKraemerKupfer"]
+        nnt_cdr_lo, nnt_cdr_hi = benefits["cdrsb_overall"]["nntKraemerKupferCi95"]
         lhh = {}
         for key in ("aria_e_nonserious", "aria_e_any_upper_bound", "aria_e_serious", "aria_h_microhaemorrhage_nonserious",
                     "aria_h_any_lower_bound", "aria_h_any_upper_bound", "superficial_siderosis_nonserious",
                     "infusion_related_reaction_nonserious", "discontinued_for_adverse_event"):
             nnh = rd[key].get("nnh")
             lhh[key] = {"nnh": nnh, "lhhVsCdrsbNnt": round(nnh / nnt_cdr, 3), "lhhVsIadrsNnt": round(nnh / nnt_iadrs, 3)}
+            ci = rd[key].get("nnhCi95")
+            if ci:
+                # Crude range from CI endpoints (not a CI): least favourable NNH/most favourable NNT and vice versa.
+                lo, hi = round(ci[0] / nnt_cdr_hi, 3), round(ci[1] / nnt_cdr_lo, 3)
+                lhh[key]["lhhVsCdrsbCrudeRange"] = [lo, hi]
+                lhh[key]["lhhCrudeRangeSpansOne"] = lo < 1 < hi
 
         result = {
             "schema": "westmarch.trial-benefit-harm-audit/v1",
@@ -413,7 +420,9 @@ def main():
                 "nnhAriaHMicrohaemorrhage": rd["aria_h_microhaemorrhage_nonserious"]["nnh"],
                 "nnhSuperficialSiderosis": rd["superficial_siderosis_nonserious"]["nnh"],
                 "lhhAriaEVsCdrsb": lhh["aria_e_nonserious"]["lhhVsCdrsbNnt"],
+                "lhhAriaEVsCdrsbCrudeRange": lhh["aria_e_nonserious"]["lhhVsCdrsbCrudeRange"],
                 "lhhSeriousAriaEVsCdrsb": lhh["aria_e_serious"]["lhhVsCdrsbNnt"],
+                "lhhSeriousAriaEVsCdrsbCrudeRange": lhh["aria_e_serious"]["lhhVsCdrsbCrudeRange"],
                 "tauPetDiffNull": eps["tau_pet_suvr"],
                 "wholeBrainVolumeDiffCm3": eps["whole_brain_volume_cm3"]["diff"],
             },
@@ -431,7 +440,10 @@ def main():
                 "5% frequency threshold.",
                 "Any-ARIA-E and any-ARIA-H are bounded because the posted tables do not give the overlap between serious "
                 "and non-serious terms or between microhaemorrhage and superficial siderosis terms.",
-                "LHH = NNH / NNT compares an event-based harm with a distribution-based benefit and is only a heuristic.",
+                "LHH = NNH / NNT compares an event-based harm with a distribution-based benefit and is only a heuristic. "
+                "The LHH crude range combines CI endpoints and is not a confidence interval.",
+                "CDR-SB is ordinal with many ties at zero change; the normal-model Kraemer-Kupfer NNT is probably "
+                "optimistic, and the SD implied by a covariate-adjusted MMRM SE may be biased in either direction.",
             ],
         }
         out.mkdir(parents=True, exist_ok=True)
